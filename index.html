@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Fill it up</title>
+<meta name="claude:search" content="A one-touch timing game set on a soft drink filling line: hold to pour cola into each bottle and release so it settles exactly on the fill line, while the line speeds up, the target zone shrinks and the soda fizzes more. Deep navy factory scene with gold accents, sound effects, combos, a local leaderboard and a big-screen leaderboard view. Also called a bottle filling game or arcade timing game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b14);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1aa);--soft:light-dark(#f2f2f7,#1b1b28);--navy:#1c1a7c;--deep:#100e4a;--gold:#e8ae2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;letter-spacing:-.035em;line-height:1.02}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:820px;margin:0 auto;padding:14px 14px 40px}
+.btn{min-height:58px;border:0;border-radius:999px;padding:14px 30px;font-weight:800;font-size:19px;cursor:pointer;background:var(--gold);color:#16142f}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+.btn.dark{background:var(--navy);color:#fff}
+.btn:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}
+.top b{color:var(--ink)}
+.top a{color:var(--mute)}
+.stage{position:relative;border-radius:30px;overflow:hidden;background:var(--deep);user-select:none;-webkit-user-select:none;touch-action:none}
+#cv{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:safe center;padding:26px 24px;color:#fff;background:rgba(16,14,74,.92);overflow:auto}
+.ov.on{display:flex}
+.ov h1{font-size:clamp(46px,11vw,84px);font-weight:900}
+.ov h1 span{color:var(--gold)}
+.ov p{margin:10px 0 0;color:#d4d4f2;font-size:18px;max-width:520px}
+.how{margin-top:18px;display:grid;gap:10px;max-width:520px}
+.how div{display:flex;gap:12px;align-items:center;font-size:17px}
+.how i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#16142f;font-style:normal;font-weight:900;display:grid;place-items:center;font-size:15px}
+.row{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.champ{font-size:15px;color:#c9c9ea}
+.champ b{color:#fff}
+@media(max-width:600px){.ov p{font-size:16px}.how div{font-size:15px}.ov .row{margin-top:16px}.ov .btn{min-height:52px;font-size:17px;padding:12px 24px}}
+.main{display:block}
+.side{margin-top:14px}
+@media(min-width:1000px){.wrap{max-width:1360px;padding:18px 24px 30px}.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}.side{margin-top:0}.side .pitch{grid-template-columns:minmax(0,1fr);margin-top:0}.side .lb{margin-top:16px}.side .lb li{font-size:17px;padding:10px 14px}}
+.toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-140%);z-index:4;display:flex;align-items:center;gap:12px;background:#fff;color:#16142f;border-radius:999px;padding:9px 20px 9px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,1.4,.4,1);white-space:nowrap;pointer-events:none}
+.toast.on{transform:translate(-50%,0)}
+.toast .md{flex:none;width:36px;height:36px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:900;font-size:15px}
+.toast small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#8a6a10}
+.toast b{font-size:16px}
+.medals{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;max-width:560px}
+.medals span{font-size:13px;font-weight:700;border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.35)}
+.medals span.got{background:var(--gold);color:#16142f}
+.rankbar{margin-top:12px;max-width:520px}
+.rankbar .t{display:flex;justify-content:space-between;font-size:14px;color:#d4d4f2}
+.rankbar .t b{color:#fff}
+.rankbar .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.rankbar .bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.fs{right:120px!important}@media(max-width:999px){.fs{display:none}}
+.mute{position:absolute;top:12px;right:12px;z-index:3;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;min-height:44px;min-width:44px;padding:0 14px;font-size:14px;font-weight:700;cursor:pointer}
+</style>
+<div class="wrap">
+<div class="top"><span><b>Jeddah International College</b> · IE451 soft drink factory</span><a href="#leaderboard">Leaderboard screen</a></div>
+
+<div class="main"><div class="gamecol">
+<div class="stage" id="stage">
+<canvas id="cv" aria-label="Filling line game: hold to pour, release to stop"></canvas>
+<button class="mute" id="mute" type="button" aria-label="Sound on or off">Sound on</button>
+<button class="mute fs" id="fs" type="button" aria-label="Full screen">Full screen</button>
+<div class="toast" id="toast" aria-live="polite"><div class="md" id="tMd">1</div><div><small>MEDAL UNLOCKED</small><b id="tTx"></b></div></div>
+
+<div class="ov on" id="ovStart">
+<h1>Fill it <span>up.</span></h1>
+<p>You run the filling machine on a soft drink line. Fill every bottle exactly to the gold line. Most people don’t make it past shift 3.</p>
+<div class="how">
+<div><i>1</i>Hold anywhere (or Space) to pour. Let go to stop.</div>
+<div><i>2</i>Soda fizzes: the foam settles and adds a little more. Stop early.</div>
+<div><i>3</i>Every 6 bottles it gets faster, and soon the gold line moves. 5 perfects in a row = Fever ×2. Three misses and you’re out.</div>
+<div><i>4</i>Unlock 12 medals and climb from Trainee to Legend.</div>
+</div>
+<div class="row"><button class="btn" id="play" type="button">Start shift <span style="opacity:.55;font-weight:700;font-size:14px">(Enter)</span></button><span class="champ" id="champ"></span></div>
+</div>
+
+<div class="ov" id="ovEnd">
+<p style="color:var(--gold);font-weight:800;margin:0" id="eKick">Shift over</p>
+<h1 id="eScore" style="margin-top:6px">0</h1>
+<p id="eLine"></p>
+<div class="rankbar"><div class="t"><span>Rank: <b id="eRk"></b></span><span id="eNx"></span></div><div class="bar"><i id="eBar"></i></div></div>
+<div class="medals" id="eMd"></div>
+<form class="row" id="nameForm">
+<input id="nm" maxlength="16" autocomplete="off" placeholder="Your name" aria-label="Your name for the leaderboard" style="min-height:58px;border-radius:18px;border:0;padding:10px 16px;font-size:19px;color:#16142f;background:#fff;flex:1 1 180px">
+<button class="btn" type="submit">Save score</button>
+</form>
+<p id="eRank" style="font-size:16px"></p>
+<div class="row"><button class="btn" id="again" type="button">Play again <span style="opacity:.55;font-weight:700;font-size:14px">(Enter)</span></button><button class="btn ghost" id="share" type="button">Challenge a friend</button></div>
+<p id="shareMsg" style="font-size:14px"></p>
+</div>
+</div>
+
+</div><aside class="side">
+<style>
+.pitch{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.pitch div{border-radius:26px;padding:18px 20px}
+.pitch .fact{background:var(--soft)}
+.pitch .fact b{display:block;font-size:22px;letter-spacing:-.02em;margin-bottom:4px}
+.pitch .fact span{color:var(--mute);font-size:16px}
+.pitch .vote{background:var(--gold);color:#16142f;display:flex;flex-direction:column;justify-content:center}
+.pitch .vote b{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+@media(max-width:600px){.pitch{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="pitch">
+<div class="fact"><b>Real filling lines fill 280,000 cases a month.</b><span>Our project used 12 years of real demand data to show this factory only needs 3 of its 4 lines, saving $1.56 million a year.</span></div>
+<div class="vote"><b id="voteLine">Liked it? Vote for our stand!</b></div>
+</div>
+
+<style>
+.lb{margin-top:22px}
+.lb h3{font-size:28px;margin-bottom:10px}
+.lb ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lb li{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--soft);border-radius:18px;padding:12px 16px;font-size:18px}
+.lb li .r{font-weight:900;color:var(--gold)}
+.lb li b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li small{color:var(--mute);font-size:14px}
+.lb li.me{outline:3px solid var(--gold)}
+.lb li.empty{display:block;color:var(--mute)}
+.bigtop{display:none}
+body.big .wrap{max-width:none;padding:40px 70px}
+body.big .top,body.big .stage,body.big .pitch{display:none}
+body.big .bigtop{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;margin-bottom:30px}
+body.big .bigtop h1{font-size:120px;font-weight:900}
+body.big .bigtop h1 span{color:var(--gold)}
+body.big .bigtop p{font-size:36px;color:var(--mute);margin:10px 0 0}
+body.big .bigtop .cta{background:var(--navy);color:#fff;border-radius:34px;padding:26px 40px;font-size:40px;font-weight:900;text-align:center}
+body.big .bigtop .cta span{display:block;font-size:26px;font-weight:600;color:var(--gold)}
+body.big .lb h3{font-size:60px}
+body.big .lb li{font-size:46px;padding:20px 34px;grid-template-columns:90px minmax(0,1fr) auto auto;border-radius:30px}
+body.big .lb li small{font-size:28px}
+body.big .lb li:first-child{background:var(--gold);color:#16142f}
+body.big .lb li:first-child .r,body.big .lb li:first-child small{color:#16142f}
+</style>
+<section class="lb">
+<div class="bigtop"><div><h1>Fill it <span>up.</span></h1><p>Today’s best bottle fillers. Can you beat them?</p></div><div class="cta">Play now<span>Scan the poster QR or play here</span></div></div>
+<h3>Leaderboard</h3>
+<ol id="board"></ol>
+</section>
+</aside></div>
+<p style="font-size:13px;color:var(--mute);margin-top:12px">Scores are saved on this device. A game by the IE451 soft drink factory team.</p>
+</div>
+
+<script>
+{
+// ---------- settings ----------
+const VOTE_TEXT='Liked it? Vote for our stand!';
+const SHARE_URL='https://iehhr.github.io/fillitup/';
+// ------------------------------
+const MEDALS=[['first','First drop'],['perfect','Bullseye'],['combo3','On a roll'],['shift2','Clocked in'],['acc','Laser 99%'],['fever','Fever'],['tall','Steady hand'],['shift4','Shift lead'],['s500','500 club'],['combo10','Unstoppable'],['shift6','Plant manager'],['s1500','Legend']];
+const RANKS=[[0,'Trainee'],[60,'Operator'],[200,'Shift lead'],[500,'Line manager'],[1000,'Plant manager'],[1800,'Legend']];
+const KEY='fillit-v1';let BEST=0;try{BEST=+localStorage.getItem('fillit-best')||0}catch(e){}
+const $=id=>document.getElementById(id);
+$('voteLine').textContent=VOTE_TEXT;
+const cv=$('cv'),cx=cv.getContext('2d');
+let W=800,H=560,DPR=1;
+function size(){const r=$('stage').getBoundingClientRect();W=r.width;H=Math.round(W<600?Math.min(W*1.55,640):Math.max(440,Math.min(W*.72,innerHeight-90,720)));DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;cv.style.height=H+'px';cx.setTransform(DPR,0,0,DPR,0,0)}
+new ResizeObserver(size).observe($('stage'));size();
+
+// ---------- audio ----------
+let AC=null,muted=false,pourSrc=null,pourFilt=null,pourGain=null;
+function audio(){if(AC||muted)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  pourSrc=AC.createBufferSource();pourSrc.buffer=buf;pourSrc.loop=true;pourFilt=AC.createBiquadFilter();pourFilt.type='bandpass';pourFilt.Q.value=1.2;pourFilt.frequency.value=500;
+  pourGain=AC.createGain();pourGain.gain.value=0;pourSrc.connect(pourFilt).connect(pourGain).connect(AC.destination);pourSrc.start()}catch(e){AC=null}}
+function tone(f,dur,type='sine',vol=.18,f2){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur)}
+const sfx={perfect(){tone(1318,.25,'sine',.2);setTimeout(()=>tone(1976,.35,'sine',.16),70)},good(){tone(988,.2,'sine',.15)},bad(){tone(150,.3,'square',.09,90)},clink(){tone(2600,.06,'triangle',.07)},shift(){[784,988,1318].forEach((f,i)=>setTimeout(()=>tone(f,.22,'sine',.14),i*90))},over(){[523,392,262].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.14),i*140))}};
+$('fs').addEventListener('click',e=>{e.stopPropagation();const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen().catch(()=>{})});
+$('mute').addEventListener('click',e=>{e.stopPropagation();muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';if(pourGain)pourGain.gain.value=0});
+
+// ---------- game model ----------
+const TYPES=[
+ {n:'Glass bottle',w:54,h:150,neck:.28,rate:.50,acc:1.7,glass:true,from:1},
+ {n:'Can',w:58,h:104,neck:0,rate:.70,acc:1,from:2},
+ {n:'2 litre',w:78,h:190,neck:.22,rate:.36,acc:1.4,from:3},
+ {n:'Slim can',w:42,h:128,neck:0,rate:.78,acc:1,from:4},
+ {n:'Mini glass',w:44,h:112,neck:.32,rate:.62,acc:2.0,glass:true,from:5},
+ {n:'Tall slim',w:30,h:205,neck:.24,rate:.66,acc:2.4,glass:true,from:3,tall:true},
+ {n:'Test tube',w:24,h:178,neck:0,rate:.92,from:4,tall:true}];
+let medalCheckLater=null,G=null,pouring=false,shake=0,parts=[],pops=[];
+function P(s){return{dwell:Math.max(.8,1.85-.15*(s-1)),tol:Math.max(.02,.068-.008*(s-1)),fizz:Math.min(.6,.1+.085*(s-1)),mult:1+.1*(s-1),transit:Math.max(.2,.4-.03*(s-1)),drift:s>=3?Math.min(.13,.035*(s-2)):0,dspd:1.6+.25*s}}
+function newBottle(s){const tall=TYPES.filter(t=>t.tall&&t.from<=s),pool=TYPES.filter(t=>!t.tall&&t.from<=Math.min(s,5));const t=(tall.length&&Math.random()<Math.min(.35,.16+.04*(s-3)))?tall[Math.floor(Math.random()*tall.length)]:pool[Math.floor(Math.random()*pool.length)];const p=P(s),lo=.58+p.drift,hi=.84-p.fizz*.15-p.drift,base=lo+Math.random()*Math.max(0,hi-lo);return{t,base,ph:Math.random()*6.28,target:base,frozen:false,L:0,F:0,res:null,wob:0,bub:[]}}
+function start(){audio();toastQ=[];$('toast').classList.remove('on');G={md:{},score:0,bottles:0,combo:0,best:0,lives:3,shift:1,inShift:0,q:[newBottle(1),newBottle(1),newBottle(1),newBottle(1)],cur:1,phase:'move',t:0,prev:null,over:false,banner:{txt:'Shift 1',t:1.4}};
+  G.q[0].res='done';parts=[];pops=[];$('ovStart').classList.remove('on');$('ovEnd').classList.remove('on');last=performance.now()}
+let toastQ=[],toastOn=false;
+function medal(id){if(!G||G.md[id])return;G.md[id]=1;const n=MEDALS.findIndex(m=>m[0]===id);toastQ.push([n+1,MEDALS[n][1]]);if(!toastOn)nextToast()}
+function nextToast(){const m=toastQ.shift();if(!m){toastOn=false;return}toastOn=true;$('tMd').textContent=m[0];$('tTx').textContent=m[1];$('toast').classList.add('on');tone(1568,.12,'triangle',.12);setTimeout(()=>tone(2093,.25,'triangle',.12),110);setTimeout(()=>{$('toast').classList.remove('on');setTimeout(nextToast,380)},1700)}
+function medalCheck(b,r,acc){if(r==='perfect'||r==='good')medal('first');if(r==='perfect'){medal('perfect');if(acc>=99)medal('acc');if(b.t.tall)medal('tall')}
+ if(G.combo>=3)medal('combo3');if(G.combo>=5)medal('fever');if(G.combo>=10)medal('combo10');if(G.shift>=2)medal('shift2');if(G.shift>=4)medal('shift4');if(G.shift>=6)medal('shift6');if(G.score>=500)medal('s500');if(G.score>=1500)medal('s1500')}
+function judge(b){
+  const p=P(G.shift),fin=b.L+b.F*.42,d=fin-b.target;let r;
+  if(b.res==='spill')r='spill';else if(b.L<.04)r='empty';else if(Math.abs(d)<=p.tol*.38)r='perfect';else if(Math.abs(d)<=p.tol)r='good';else r=d<0?'under':'over';
+  b.res=r;G.bottles++;G.inShift++;
+  const x=stationX(),y=beltY()-b.t.h-40;
+  const acc=Math.max(0,Math.round(100-Math.abs(d)*400));if(r==='perfect'){G.combo++;G.best=Math.max(G.best,G.combo);const fev=G.combo>=5;if(G.combo===5){G.banner={txt:'Fever ×2',sub:'Keep the streak alive',t:1.3};sfx.shift()}const pts=Math.round((10+5*Math.min(10,G.combo-1))*(fev?2:1)*p.mult);G.score+=pts;pop(x,y,`PERFECT +${pts}`,'#e8ae2e',G.combo>1?`×${G.combo} combo · ${acc}%`:`${acc}% accurate`);sfx.perfect();spark(x,beltY()-b.t.h*b.target,'#e8ae2e',16)}
+  else if(r==='good'){const lost=G.combo>=3;G.combo=0;G.score+=5;pop(x,y,'GOOD +5','#ffffff',lost?'combo lost':`${acc}% accurate`);sfx.good()}
+  else{G.combo=0;G.lives--;if(G.lives===1)G.banner={txt:'Last bottle',sub:'One more miss and you’re out',t:1.3};shake=.35;sfx.bad();pop(x,y,{under:'UNDERFILLED',over:'OVERFILLED',empty:'MISSED',spill:'SPILLED'}[r],'#ff6b7f')}
+  medalCheckLater=[b,r,acc];
+  if(G.score>BEST&&BEST>0&&!G.nb){G.nb=1;pop(W/2,H*.3,'NEW BEST!','#7dffb0')}
+  if(G.lives<=0){G.over=true;setTimeout(end,900);return}
+  if(G.inShift>=6){G.shift++;G.inShift=0;G.banner={txt:`Shift ${G.shift}`,sub:shiftNote(G.shift),t:1.8};sfx.shift()}
+  medalCheck(...medalCheckLater);
+}
+function shiftNote(s){return s===2?'Cans arrive. Faster line.':s===3?'Gold line moves. Watch for tall ones.':s===4?'Slim cans. Smaller target.':s===5?'Mini glass. Rush hour.':'Faster. Fizzier. Tighter.'}
+function pop(x,y,t,c,sub=''){pops.push({x,y,t,c,sub,a:1.2})}
+function spark(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=80+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.7,c,r:2+Math.random()*2.5})}}
+function splash(x,y){for(let i=0;i<26;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=120+Math.random()*240;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.9,c:Math.random()<.5?'#5b2a12':'#f3e6c8',r:2+Math.random()*3.5,g:1})}}
+
+// ---------- layout helpers ----------
+const sc=()=>Math.min(1.35,Math.max(.72,Math.min(H/430,W/330)));
+const stationX=()=>W*.5,beltY=()=>H*.78,spacing=()=>Math.max(150,W*.27);
+
+// ---------- loop ----------
+let last=performance.now();
+function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G&&!G.over)update(dt);draw(dt);requestAnimationFrame(step)}
+function update(dt){
+  const p=P(G.shift),b=G.q[G.cur];
+  if(G.banner)G.banner.t-=dt;
+  if(G.phase==='move'){G.t+=dt;if(G.t>=p.transit){G.phase='fill';G.t=0;G.dwell=p.dwell*(G.shift>=5&&Math.random()<.25?.8:1);sfx.clink();const nb=G.q[G.cur];if(nb.t.tall){pop(Math.min(W-90*sc(),W/2+170*sc()),H*.34,'TALL ONE!','#7dffb0','it fills fast');tone(660,.12,'square',.06);setTimeout(()=>tone(990,.12,'square',.06),90)}}}
+  else if(G.phase==='fill'){
+    G.t+=dt;if(!b.frozen){b.target=b.base+p.drift*Math.sin(performance.now()/1000*p.dspd+b.ph);if(b.L>.01&&!pouring)b.frozen=true}
+    const k=b.t,rate=Math.max(k.rate*p.mult,b.target/(.68*G.dwell))*(k.neck&&b.L>1-k.neck-.05?k.acc:1);
+    if(pouring&&!b.res){b.L+=rate*dt;b.F=Math.min(.28,b.F+rate*p.fizz*dt*1.6);b.wob=Math.min(1,b.wob+dt*4);
+      if(Math.random()<.5)b.bub.push({x:Math.random(),y:0,v:.2+Math.random()*.4});
+      if(b.L+b.F>1.06){b.res='spill';splash(stationX(),beltY()-k.h*sc());shake=.4}}
+    if(G.t>=G.dwell||b.res==='spill'){if(b.res!=='done')judge(b);if(G.over)return;G.phase='move';G.t=0;G.cur++;G.q.push(newBottle(G.shift))}
+  }
+  for(const bb of G.q){if(!(pouring&&bb===b&&G.phase==='fill')&&bb.F>0){const d=bb.F*2.6*dt;bb.F-=d;if(bb.res==null||bb.res==='perfect'||bb.res==='good'||bb.res==='under'||bb.res==='over')bb.L=Math.min(1,bb.L+d*.42)}
+    bb.wob=Math.max(0,bb.wob-dt*1.2);for(const u of bb.bub)u.y+=u.v*dt;bb.bub=bb.bub.filter(u=>u.y<bb.L)}
+  if(G.cur>6){G.q.splice(0,G.cur-3);G.cur=3}
+  if(AC&&pourGain&&!muted){const on=pouring&&G.phase==='fill'&&!b.res;pourGain.gain.setTargetAtTime(on?.16:0,AC.currentTime,.03);pourFilt.frequency.setTargetAtTime(380+b.L*1400,AC.currentTime,.05)}
+}
+
+// ---------- drawing ----------
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function bottlePath(x,base,t,s){const w=t.w*s,h=t.h*s,nk=t.neck*h,body=h-nk,nw=w*.38;cx.beginPath();
+  if(!t.neck){const r=6*s;cx.moveTo(x-w/2+r,base);cx.lineTo(x+w/2-r,base);cx.quadraticCurveTo(x+w/2,base,x+w/2,base-r);cx.lineTo(x+w/2,base-h+r*1.4);cx.quadraticCurveTo(x+w/2,base-h,x+w/2-r*1.6,base-h);cx.lineTo(x-w/2+r*1.6,base-h);cx.quadraticCurveTo(x-w/2,base-h,x-w/2,base-h+r*1.4);cx.lineTo(x-w/2,base-r);cx.quadraticCurveTo(x-w/2,base,x-w/2+r,base);cx.closePath();return}
+  const r=10*s;cx.moveTo(x-w/2+r,base);cx.lineTo(x+w/2-r,base);cx.quadraticCurveTo(x+w/2,base,x+w/2,base-r);cx.lineTo(x+w/2,base-body+w*.12);
+  cx.bezierCurveTo(x+w/2,base-body-w*.18,x+nw/2,base-body-nk*.25,x+nw/2,base-body-nk*.5);cx.lineTo(x+nw/2,base-h);cx.lineTo(x-nw/2,base-h);cx.lineTo(x-nw/2,base-body-nk*.5);
+  cx.bezierCurveTo(x-nw/2,base-body-nk*.25,x-w/2,base-body-w*.18,x-w/2,base-body+w*.12);cx.lineTo(x-w/2,base-r);cx.quadraticCurveTo(x-w/2,base,x-w/2+r,base);cx.closePath()}
+function drawBottle(b,x,active,time){
+  const s=sc(),t=b.t,base=beltY(),h=t.h*s,w=t.w*s;
+  cx.save();cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(x,base+3,w*.55,5,0,0,Math.PI*2);cx.fill();
+  bottlePath(x,base,t,s);cx.fillStyle=t.glass?'rgba(160,220,200,.10)':'rgba(255,255,255,.07)';cx.fill();
+  cx.save();bottlePath(x,base,t,s);cx.clip();
+  const lvl=base-h*Math.min(1,b.L),wv=b.wob*4*s;
+  cx.fillStyle='#4a1d0b';cx.beginPath();cx.moveTo(x-w,base+2);cx.lineTo(x-w,lvl);
+  for(let i=0;i<=12;i++){const xx=x-w+i*(w*2/12);cx.lineTo(xx,lvl+Math.sin(time*9+i)*wv)}cx.lineTo(x+w,base+2);cx.closePath();cx.fill();
+  cx.fillStyle='rgba(255,170,90,.18)';cx.fillRect(x-w/2+5*s,lvl,w*.18,h);
+  cx.fillStyle='rgba(255,236,200,.55)';for(const u of b.bub){cx.beginPath();cx.arc(x-w/2+8*s+u.x*(w-16*s),base-h*u.y,1.6*s,0,Math.PI*2);cx.fill()}
+  if(b.F>0.002){const fh=h*b.F;cx.fillStyle='#f3e6c8';cx.beginPath();cx.moveTo(x-w,lvl+2);for(let i=0;i<=10;i++){const xx=x-w+i*(w*2/10);cx.lineTo(xx,lvl-fh+Math.sin(time*7+i*1.7)*2.5*s)}cx.lineTo(x+w,lvl+2);cx.closePath();cx.fill()}
+  cx.restore();
+  bottlePath(x,base,t,s);cx.lineWidth=2.4*s;cx.strokeStyle=active?'rgba(255,255,255,.85)':'rgba(255,255,255,.45)';cx.stroke();
+  cx.fillStyle='rgba(255,255,255,.22)';rr(x-w/2+5*s,base-h*.86,4*s,h*.6,2);cx.fill();
+  if(t.neck){cx.fillStyle='#c9cbe0';rr(x-w*.22,base-h-6*s,w*.44,7*s,2);cx.fill()}
+  if(!b.res||active){const p=P(G?G.shift:1),ty=base-h*b.target,bh=h*p.tol;
+    cx.fillStyle='rgba(232,174,46,.16)';cx.fillRect(x-w/2-8*s,ty-bh,w+16*s,bh*2);
+    cx.strokeStyle='#e8ae2e';cx.lineWidth=2.5*s;cx.setLineDash([7*s,5*s]);cx.beginPath();cx.moveTo(x-w/2-12*s,ty);cx.lineTo(x+w/2+12*s,ty);cx.stroke();cx.setLineDash([])}
+  if(b.res&&b.res!=='done'&&!active){const ok=b.res==='perfect'||b.res==='good';cx.fillStyle=ok?'#e8ae2e':'#ff6b7f';cx.beginPath();cx.arc(x,base-h-22*s,9*s,0,Math.PI*2);cx.fill();
+    cx.strokeStyle='#100e4a';cx.lineWidth=2.6*s;cx.beginPath();if(ok){cx.moveTo(x-4*s,base-h-22*s);cx.lineTo(x-1*s,base-h-18.5*s);cx.lineTo(x+4.5*s,base-h-26*s)}else{cx.moveTo(x-3.5*s,base-h-25.5*s);cx.lineTo(x+3.5*s,base-h-18.5*s);cx.moveTo(x+3.5*s,base-h-25.5*s);cx.lineTo(x-3.5*s,base-h-18.5*s)}cx.stroke()}
+  cx.restore()}
+function draw(dt){
+  const time=performance.now()/1000,s=sc();
+  cx.save();if(shake>0){shake-=dt;cx.translate((Math.random()-.5)*14*shake,(Math.random()-.5)*10*shake)}
+  cx.fillStyle='#100e4a';cx.fillRect(-20,-20,W+40,H+40);
+  cx.fillStyle='#16145c';for(let i=0;i<6;i++){const x=i*W/5-40,hh=H*(.3+.12*((i*7)%3));cx.fillRect(x,beltY()-hh-30,W/7,hh)}
+  cx.fillStyle='#1d1b6c';for(let i=0;i<9;i++){cx.fillRect(i*W/8+20,H*.12,3,beltY()-H*.12-30)}
+  for(let i=0;i<7;i++){const on=Math.sin(time*(1.3+i*.37)+i*2)>.3;cx.fillStyle=on?(i%3?'#e8ae2e':'#7dffb0'):'#2a2870';cx.beginPath();cx.arc(i*W/6.2+40,beltY()-H*(.32+.08*(i%3))-24,2.5,0,6.29);cx.fill()}
+  if(G&&G.combo>=5){const a=.10+.06*Math.sin(time*8);const g=cx.createRadialGradient(W/2,beltY(),20,W/2,beltY(),W*.7);g.addColorStop(0,`rgba(232,174,46,${a*2})`);g.addColorStop(1,'rgba(232,174,46,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+  // belt
+  const by=beltY(),off=G?((G.cur*spacing()+(G.phase==='move'?G.t/P(G.shift).transit*spacing():0))%40):time*0;
+  cx.fillStyle='#262457';cx.fillRect(0,by,W,22*s);cx.fillStyle='#3a3880';for(let x=-40;x<W+40;x+=40){cx.fillRect(x+off,by+4*s,20,5*s)}
+  cx.fillStyle='#0b0a36';cx.fillRect(0,by+22*s,W,H-by);
+  cx.fillStyle='#2f2d75';for(let x=24;x<W;x+=72){cx.beginPath();cx.arc(x,by+30*s,9*s,0,Math.PI*2);cx.fill()}
+  // bottles
+  if(G){const p=P(G.shift),sp=spacing(),prog=G.phase==='move'?Math.min(1,G.t/p.transit):1,ease=1-Math.pow(1-prog,3);
+    G.q.forEach((b,i)=>{const x=stationX()+(i-G.cur)*sp+(1-ease)*-sp;if(x>-120&&x<W+120)drawBottle(b,x,i===G.cur&&G.phase==='fill',time)})}
+  else{const sp=spacing();[-1,0,1].forEach((k,i)=>drawBottle({t:TYPES[0],target:.8,L:k<0?.8:0,F:0,res:null,wob:0,bub:[]},stationX()+k*sp,k===0,time))}
+  // nozzle machine
+  const ns=Math.min(s,W/430),nx=stationX(),ny=H*.1;cx.fillStyle='#d9dbea';rr(nx-60*ns,ny-40*ns,120*ns,62*ns,14*ns);cx.fill();
+  cx.fillStyle='#e8ae2e';cx.fillRect(nx-60*ns,ny+6*ns,120*ns,8*ns);
+  cx.fillStyle='#b9bcd4';rr(nx-14*ns,ny+22*ns,28*ns,30*ns,4*ns);cx.fill();
+  cx.fillStyle='#8f92b3';rr(nx-8*ns,ny+50*ns,16*ns,14*ns,3*ns);cx.fill();
+  cx.fillStyle='#16145c';cx.font=`800 ${12*ns}px Inter,sans-serif`;cx.textAlign='center';cx.fillText('FILLER',nx,ny-14*ns);
+  if(G&&G.phase==='fill'){const b=G.q[G.cur],left=Math.max(0,1-G.t/G.dwell);cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=5*ns;cx.beginPath();cx.arc(nx+46*ns,ny-10*ns,10*ns,0,Math.PI*2);cx.stroke();
+    cx.strokeStyle=left<.3?'#ff6b7f':'#e8ae2e';cx.beginPath();cx.arc(nx+46*ns,ny-10*ns,10*ns,-Math.PI/2,-Math.PI/2+Math.PI*2*left);cx.stroke();
+    if(pouring&&!b.res){const top=ny+64*ns,bot=beltY()-b.t.h*s*Math.min(1,b.L)-b.t.h*s*b.F;cx.fillStyle='#4a1d0b';cx.fillRect(nx-3.5*ns,top,7*ns,Math.max(0,bot-top));cx.fillStyle='rgba(255,170,90,.35)';cx.fillRect(nx-1*ns,top,2*ns,Math.max(0,bot-top))}}
+  // particles
+  for(const q of parts){q.l-=dt;q.vy+=(q.g?520:240)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;cx.globalAlpha=Math.max(0,q.l);cx.fillStyle=q.c;cx.beginPath();cx.arc(q.x,q.y,q.r*s,0,Math.PI*2);cx.fill()}cx.globalAlpha=1;parts=parts.filter(q=>q.l>0);
+  for(const o of pops){o.a-=dt;o.y-=30*dt;cx.globalAlpha=Math.max(0,Math.min(1,o.a));cx.fillStyle=o.c;cx.textAlign='center';cx.font=`900 ${26*s}px Inter,sans-serif`;cx.fillText(o.t,o.x,o.y);if(o.sub){cx.font=`800 ${16*s}px Inter,sans-serif`;cx.fillText(o.sub,o.x,o.y+22*s)}}cx.globalAlpha=1;pops=pops.filter(o=>o.a>0);
+  if(G&&G.lives===1&&!G.over){const a=.38+.16*Math.sin(time*6);const g=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(255,60,90,0)');g.addColorStop(1,`rgba(255,60,90,${a})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+  // HUD
+  if(G){const hs=Math.min(s,W/430);cx.textAlign='left';cx.fillStyle='#fff';cx.font=`900 ${34*hs}px Inter,sans-serif`;cx.fillText(G.score,18,46*hs);
+    cx.font=`700 ${12*hs}px Inter,sans-serif`;cx.fillStyle='#b9b9e6';cx.fillText(`SHIFT ${G.shift} · ${G.bottles} BOTTLE${G.bottles===1?'':'S'}`,18,66*hs);
+    cx.fillStyle='rgba(255,255,255,.55)';cx.font=`700 ${12*hs}px Inter,sans-serif`;cx.fillText(`BEST ${Math.max(BEST,G.score)}`,18,84*hs);
+    for(let i=0;i<6;i++){cx.fillStyle=i<G.inShift?'#e8ae2e':'rgba(255,255,255,.16)';rr(18+i*14*hs,92*hs,10*hs,4*hs,2);cx.fill()}
+    if(G.combo>1){cx.fillStyle=G.combo>=5?'#7dffb0':'#e8ae2e';cx.font=`900 ${18*hs}px Inter,sans-serif`;cx.fillText(G.combo>=5?`FEVER ×${G.combo}`:`×${G.combo} COMBO`,18,122*hs)}
+    for(let i=0;i<3;i++){const x=W-96*s+i*24*s,y=H-26*s;cx.fillStyle=i<G.lives?'#e8ae2e':'rgba(255,255,255,.18)';rr(x,y-22*s,12*s,22*s,4*s);cx.fill();rr(x+3.5*s,y-28*s,5*s,7*s,2);cx.fill()}
+    if(G.banner&&G.banner.t>0){cx.globalAlpha=Math.min(1,G.banner.t*2);cx.textAlign='center';cx.fillStyle='#fff';cx.font=`900 ${44*s}px Inter,sans-serif`;const by2=beltY()+(H-beltY())*.5;cx.fillText(G.banner.txt.toUpperCase(),W/2,by2);
+      if(G.banner.sub){cx.fillStyle='#e8ae2e';cx.font=`700 ${17*s}px Inter,sans-serif`;cx.fillText(G.banner.sub,W/2,by2+26*s)}cx.globalAlpha=1}
+    if(G.bottles<2&&G.phase==='fill'&&!pouring&&G.q[G.cur].L<.02){cx.textAlign='center';cx.fillStyle='rgba(255,255,255,.85)';cx.font=`700 ${16*s}px Inter,sans-serif`;cx.fillText('Hold to pour',W/2,H*.93)}}
+  cx.restore()}
+requestAnimationFrame(step);
+
+// ---------- input ----------
+const down=e=>{if(!G||G.over)return;if(e.target.closest&&e.target.closest('button,input,a'))return;e.preventDefault();audio();pouring=true};
+const up=()=>{pouring=false};
+$('stage').addEventListener('pointerdown',down);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+$('stage').addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('keydown',e=>{if((e.code==='Enter'||e.code==='NumpadEnter')&&location.hash!=='#leaderboard'&&document.activeElement!==$('nm')){if($('ovStart').classList.contains('on')||$('ovEnd').classList.contains('on')){e.preventDefault();start();return}}
+  if(e.code==='Space'&&location.hash!=='#leaderboard'){if(document.activeElement===$('nm'))return;e.preventDefault();if(!G||G.over){if($('ovStart').classList.contains('on'))start();return}audio();pouring=true}});
+window.addEventListener('keyup',e=>{if(e.code==='Space')pouring=false});
+
+// ---------- end + leaderboard ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+const save=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}};
+let me=null;
+function end(){pouring=false;sfx.over();if(G.score>BEST){BEST=G.score;try{localStorage.setItem('fillit-best',BEST)}catch(e){}}const l=load(),rank=l.filter(r=>r.s>G.score).length+1;
+  $('eScore').textContent=G.score;$('eKick').textContent=rank===1&&G.score>0?'New top score today!':G.nb?'New personal best!':`Your best: ${BEST}`;
+  $('eLine').textContent=`${G.bottles} bottle${G.bottles===1?'':'s'} · reached shift ${G.shift} · ${G.best>1?`best combo ×${G.best}. `:''}${rank===1?'Save your name to claim #1.':`That’s #${rank} today.`}`;
+  let ri=0;RANKS.forEach((r,i)=>{if(G.score>=r[0])ri=i});const nx=RANKS[ri+1];$('eRk').textContent=RANKS[ri][1];
+  $('eNx').textContent=nx?`${nx[0]-G.score} more for ${nx[1]}`:'Top rank!';$('eBar').style.width=(nx?Math.round(100*(G.score-RANKS[ri][0])/(nx[0]-RANKS[ri][0])):100)+'%';
+  const got=MEDALS.filter(m=>G.md[m[0]]).length;$('eMd').innerHTML=MEDALS.map(m=>`<span class="${G.md[m[0]]?'got':''}">${esc(m[1])}</span>`).join('')+`<span style="background:none;color:#fff">${got}/12 medals</span>`;
+  $('eRank').textContent='';$('nm').value='';G.saved=false;$('ovEnd').classList.add('on');setTimeout(()=>$('nm').focus({preventScroll:true}),50)}
+$('nameForm').addEventListener('submit',e=>{e.preventDefault();if(!G||G.saved)return;const n=($('nm').value.trim()||'Guest').slice(0,16),l=load();me=Date.now();
+  l.push({n,s:G.score,sh:G.shift,t:me});l.sort((a,b)=>b.s-a.s);save(l.slice(0,300));G.saved=true;const rk=l.findIndex(r=>r.t===me)+1;
+  $('nm').blur();$('eRank').textContent=rk===1?`You’re #1 today, ${n}! Now vote for us and defend your score.`:`Saved! You’re #${rk} today.`;board()});
+$('play').addEventListener('click',start);$('again').addEventListener('click',start);
+$('share').addEventListener('click',async()=>{const t=`I scored ${G?G.score:0} in Fill it up! Can you beat me? ${SHARE_URL}`;try{await navigator.clipboard.writeText(t);$('shareMsg').textContent='Copied! Send it to a friend.'}catch(e){$('shareMsg').textContent=t}});
+function board(){const l=load().slice(0,10);
+  $('board').innerHTML=l.length?l.map((r,k)=>`<li class="${r.t===me?'me':''}"><span class="r">${k+1}</span><b>${esc(r.n)}</b><small>shift ${r.sh}</small><span>${r.s}</span></li>`).join(''):'<li class="empty">No scores yet. Be the first!</li>';
+  const top=l[0];$('champ').innerHTML=top?`Today’s best: <b>${esc(top.n)}</b> · ${top.s}`:'No champion yet. Be the first!'}
+function route(){const big=location.hash==='#leaderboard';document.body.classList.toggle('big',big);if(big&&G&&!G.over){G.over=true;pouring=false}board()}
+window.addEventListener('hashchange',route);window.addEventListener('storage',board);setInterval(()=>{if(location.hash==='#leaderboard')board()},3000);
+route();
+}
+</script>
+</body>
+</html>
